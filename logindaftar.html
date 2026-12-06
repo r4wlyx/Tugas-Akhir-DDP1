@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TemuKampus - Masuk & Daftar Akun</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#F5F3FF',
+                            100: '#EDE9FE',
+                            500: '#8B5CF6',
+                            600: '#7C3AED',
+                            700: '#6D28D9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white text-slate-900 antialiased selection:bg-violet-200 selection:text-violet-900">
+
+    <!-- Main Split-Screen Container -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- ========================================== -->
+        <!-- PANEL KIRI: BRANDING & HERO                -->
+        <!-- ========================================== -->
+        <div class="relative lg:w-[46%] xl:w-[45%] bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#4C1D95] text-white p-8 sm:p-12 lg:p-14 xl:p-16 flex flex-col justify-between overflow-hidden shrink-0">
+            
+            <!-- Dekorasi Geometris Halus di Latar Belakang -->
+            <div class="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute top-1/2 -right-32 w-80 h-80 bg-indigo-400/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-28 left-16 w-72 h-72 bg-purple-400/20 rounded-full blur-2xl pointer-events-none"></div>
+            <!-- Grid Pattern Overlay -->
+            <div class="absolute inset-0 opacity-[0.04] pointer-events-none" style="background-image: radial-gradient(#ffffff 1.5px, transparent 1.5px); background-size: 28px 28px;"></div>
+
+            <!-- Header Logo (Kiri Atas) -->
+            <div class="relative z-10 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg">
+                    <!-- Ikon Kalender & Jadwal Cerah -->
+                    <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="3" ry="3" class="text-white" stroke="currentColor"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6" class="text-amber-300"></line>
+                        <line x1="8" y1="2" x2="8" y2="6" class="text-amber-300"></line>
+                        <line x1="3" y1="10" x2="21" y2="10" class="text-white/80"></line>
+                        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" stroke-width="2.8" class="text-amber-300"></path>
+                    </svg>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight text-white">TemuKampus</span>
+            </div>
+
+            <!-- Hero Copy (Tengah) -->
+            <div class="relative z-10 my-12 lg:my-0 max-w-lg">
+                <h1 class="text-3xl sm:text-4xl xl:text-[42px] font-extrabold leading-[1.18] tracking-tight text-white mb-6">
+                    Cari jadwal kerja kelompok tanpa ribet tanya satu-satu.
+                </h1>
+                <p class="text-base sm:text-lg text-violet-100/90 leading-relaxed font-normal">
+                    Bandingkan jadwal kuliah &amp; kesibukan anggota kelompok secara otomatis, temukan jam kosong bersama, dan pantau deadline tugas dalam satu tempat.
+                </p>
+            </div>
+
+            <!-- Footer Copyright (Kiri Bawah) -->
+            <div class="relative z-10 text-sm text-violet-200/80 font-medium">
+                &copy; 2026 TemuKampus
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PANEL KANAN: FORM AUTENTIKASI              -->
+        <!-- ========================================== -->
+        <div class="flex-1 bg-white flex flex-col justify-center items-center px-6 py-10 sm:px-12 lg:px-16">
+            <div class="w-full max-w-[440px]">
+                
+                <!-- Tab Switcher (Pill Toggle) -->
+                <div class="bg-[#E2E8F0]/75 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 mb-8 border border-slate-200/60" role="tablist">
+                    <button 
+                        id="tab-login" 
+                        type="button"
+                        role="tab"
+                        aria-selected="true"
+                        onclick="switchTab('login')"
+                        class="py-2.5 px-4 rounded-xl text-sm font-bold text-slate-900 bg-white shadow-sm transition-all duration-200 focus:outline-none">
+                        Masuk (Login)
+                    </button>
+                    <button 
+                        id="tab-register" 
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        onclick="switchTab('register')"
+                        class="py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all duration-200 focus:outline-none">
+                        Daftar Akun Baru
+                    </button>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- TAMPILAN TAB 1: MASUK (LOGIN)              -->
+                <!-- ========================================== -->
+                <div id="view-login" class="transition-opacity duration-200">
+                    <div class="mb-7">
+                        <h2 class="text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight mb-2">
+                            Selamat datang kembali!
+                        </h2>
+                        <p class="text-sm sm:text-[15px] text-slate-500 leading-relaxed">
+                            Masuk dengan NPM atau email kampus untuk melihat jadwalmu hari ini.
+                        </p>
+                    </div>
+
+                    <form id="form-login" onsubmit="handleAuthSubmit(event, 'login')" class="space-y-4" novalidate>
+                        <!-- Input 1: Email Kampus -->
+                        <div>
+                            <label for="login-email" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                Email Kampus
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <!-- Ikon Amplop -->
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                                    </svg>
+                                </div>
+                                <input 
+                                    type="email" 
+                                    id="login-email" 
+                                    required
+                                    placeholder="nama@ui.ac.id atau NPM"
+                                    class="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Input 2: Kata Sandi -->
+                        <div>
+                            <label for="login-password" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                Kata Sandi
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <!-- Ikon Gembok -->
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </div>
+                                <input 
+                                    type="password" 
+                                    id="login-password" 
+                                    required
+                                    placeholder="Masukkan kata sandi"
+                                    class="w-full pl-11 pr-11 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 transition-all"
+                                >
+                                <!-- Toggle Lihat / Sembunyikan Password -->
+                                <button 
+                                    type="button" 
+                                    onclick="togglePasswordVisibility('login-password', 'eye-login')"
+                                    aria-label="Tampilkan atau sembunyikan kata sandi"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                    <svg id="eye-login" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Checkbox: Ingat sesi saya -->
+                        <div class="flex items-center justify-between pt-1 pb-1">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none group">
+                                <input 
+                                    type="checkbox" 
+                                    id="remember-me"
+                                    class="w-4 h-4 rounded border-violet-400 text-violet-600 focus:ring-violet-500 accent-violet-600 cursor-pointer"
+                                >
+                                <span class="text-sm text-slate-700 group-hover:text-slate-900 transition-colors">
+                                    Ingat sesi saya di perangkat ini.
+                                </span>
+                            </label>
+                        </div>
+
+                        <!-- Tombol Utama (CTA) -->
+                        <button 
+                            type="submit"
+                            class="w-full py-3.5 px-5 bg-[#8B5CF6] hover:bg-[#7C3AED] active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-xl shadow-md shadow-violet-500/25 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Masuk ke Dashboard</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- TAMPILAN TAB 2: DAFTAR AKUN BARU           -->
+                <!-- ========================================== -->
+                <div id="view-register" class="hidden transition-opacity duration-200">
+                    <div class="mb-7">
+                        <h2 class="text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight mb-2">
+                            Buat Akun Mahasiswa
+                        </h2>
+                        <p class="text-sm sm:text-[15px] text-slate-500 leading-relaxed">
+                            Mulai sinkronkan jadwal kuliah dan atur deadline tugas kelompokmu.
+                        </p>
+                    </div>
+
+                    <form id="form-register" onsubmit="handleAuthSubmit(event, 'register')" class="space-y-4" novalidate>
+                        <!-- Input 1: Nama Lengkap -->
+                        <div>
+                            <label for="reg-name" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                Nama Lengkap
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <!-- Ikon Pengguna (User) -->
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </div>
+                                <input 
+                                    type="text" 
+                                    id="reg-name" 
+                                    required
+                                    placeholder="Masukkan nama lengkap sesuai KTM"
+                                    class="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Input 2: Email Kampus -->
+                        <div>
+                            <label for="reg-email" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                Email Kampus
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <!-- Ikon Amplop -->
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                                    </svg>
+                                </div>
+                                <input 
+                                    type="email" 
+                                    id="reg-email" 
+                                    required
+                                    placeholder="nama@ui.ac.id"
+                                    class="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Input 3: Kata Sandi -->
+                        <div>
+                            <label for="reg-password" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                Kata Sandi
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <!-- Ikon Gembok -->
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </div>
+                                <input 
+                                    type="password" 
+                                    id="reg-password" 
+                                    required
+                                    placeholder="Minimal 8 karakter"
+                                    class="w-full pl-11 pr-11 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 transition-all"
+                                >
+                                <!-- Toggle Lihat / Sembunyikan Password -->
+                                <button 
+                                    type="button" 
+                                    onclick="togglePasswordVisibility('reg-password', 'eye-reg')"
+                                    aria-label="Tampilkan atau sembunyikan kata sandi"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                    <svg id="eye-reg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Utama (CTA) -->
+                        <div class="pt-2">
+                            <button 
+                                type="submit"
+                                class="w-full py-3.5 px-5 bg-[#8B5CF6] hover:bg-[#7C3AED] active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-xl shadow-md shadow-violet-500/25 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+                                <span>Daftar &amp; Masuk ke Dashboard</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- BAGIAN BAWAH: SOCIAL / SSO LOGIN           -->
+                <!-- ========================================== -->
+                <div class="mt-7">
+                    <!-- Divider Horizontal -->
+                    <div class="relative flex items-center justify-center mb-5">
+                        <div class="border-t border-slate-300 w-full"></div>
+                        <span class="bg-white px-3.5 text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">
+                            Atau Lanjutkan Dengan
+                        </span>
+                        <div class="border-t border-slate-300 w-full"></div>
+                    </div>
+
+                    <!-- Container Abu-abu Muda untuk Tombol Google & SSO UI -->
+                    <div class="bg-[#E2E8F0]/80 p-1.5 rounded-2xl grid grid-cols-2 gap-2 border border-slate-200/80">
+                        <!-- Tombol 1: Google -->
+                        <button 
+                            type="button"
+                            onclick="handleSocialLogin('Google')"
+                            class="bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-900 font-bold text-sm py-3 px-4 rounded-xl shadow-sm border border-slate-200/60 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                            <!-- Logo Google Berwarna -->
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                            </svg>
+                            <span>Google</span>
+                        </button>
+
+                        <!-- Tombol 2: SSO UI -->
+                        <button 
+                            type="button"
+                            onclick="handleSocialLogin('SSO UI')"
+                            class="bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-900 font-bold text-sm py-3 px-4 rounded-xl shadow-sm border border-slate-200/60 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                            <!-- Emblem Makara UI Kuning Emas -->
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 36 36" fill="none">
+                                <circle cx="18" cy="18" r="16" fill="#FACC15" fill-opacity="0.18" stroke="#EAB308" stroke-width="2"/>
+                                <path d="M18 6C13.5 9.5 11 13.5 11 18.5C11 23.5 14.2 27.5 18 29.5C21.8 27.5 25 23.5 25 18.5C25 13.5 22.5 9.5 18 6Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+                                <path d="M18 10V26M14 14.5C16 15.5 20 15.5 22 14.5M13.5 19.5C16 20.8 20 20.8 22.5 19.5" stroke="#854D0E" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            <span>SSO UI</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL NOTIFIKASI INTERAKTIF (PENGGANTI ALERT)-->
+    <!-- ========================================== -->
+    <div id="feedback-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 transition-opacity">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 transform transition-all scale-100">
+            <div id="modal-icon-container" class="w-12 h-12 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center mb-4">
+                <!-- Icon diisi via JS -->
+            </div>
+            <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 mb-1.5">Judul Notifikasi</h3>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">Pesan detail notifikasi akan tampil di sini.</p>
+            <button 
+                type="button" 
+                onclick="closeModal()" 
+                class="w-full py-2.5 px-4 bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm rounded-xl transition-colors cursor-pointer">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT INTERAKTIVITAS                  -->
+    <!-- ========================================== -->
+    <script>
+        /**
+         * Mengganti tampilan antara tab 'login' dan 'register'
+         * @param {'login' | 'register'} tabName
+         */
+        function switchTab(tabName) {
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const viewLogin = document.getElementById('view-login');
+            const viewRegister = document.getElementById('view-register');
+
+            if (tabName === 'login') {
+                // Aktifkan tombol tab Login
+                tabLogin.className = 'py-2.5 px-4 rounded-xl text-sm font-bold text-slate-900 bg-white shadow-sm transition-all duration-200 focus:outline-none';
+                tabLogin.setAttribute('aria-selected', 'true');
+                
+                // Nonaktifkan tombol tab Register
+                tabRegister.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all duration-200 focus:outline-none';
+                tabRegister.setAttribute('aria-selected', 'false');
+
+                // Tampilkan form Login
+                viewLogin.classList.remove('hidden');
+                viewRegister.classList.add('hidden');
+            } else {
+                // Aktifkan tombol tab Register
+                tabRegister.className = 'py-2.5 px-4 rounded-xl text-sm font-bold text-slate-900 bg-white shadow-sm transition-all duration-200 focus:outline-none';
+                tabRegister.setAttribute('aria-selected', 'true');
+
+                // Nonaktifkan tombol tab Login
+                tabLogin.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all duration-200 focus:outline-none';
+                tabLogin.setAttribute('aria-selected', 'false');
+
+                // Tampilkan form Register
+                viewRegister.classList.remove('hidden');
+                viewLogin.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Toggle tampilkan atau sembunyikan kata sandi pada input field
+         * @param {string} inputId - ID elemen input password
+         * @param {string} iconId - ID elemen SVG ikon mata
+         */
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                // Ubah ikon menjadi mata dicoret (eye-off)
+                icon.innerHTML = `
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                `;
+            } else {
+                input.type = 'password';
+                // Kembalikan ikon mata terbuka (eye)
+                icon.innerHTML = `
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                `;
+            }
+        }
+
+        /**
+         * Menangani submit form Login & Register dengan validasi sederhana
+         * @param {Event} event 
+         * @param {'login' | 'register'} type 
+         */
+        function handleAuthSubmit(event, type) {
+            event.preventDefault();
+
+            if (type === 'login') {
+                const email = document.getElementById('login-email').value.trim();
+                const password = document.getElementById('login-password').value.trim();
+                const remember = document.getElementById('remember-me').checked;
+
+                if (!email || !password) {
+                    showModal(
+                        'Data Belum Lengkap',
+                        'Silakan masukkan Email Kampus (atau NPM) dan Kata Sandi Anda terlebih dahulu.',
+                        'error'
+                    );
+                    return;
+                }
+
+                const sessionNote = remember ? ' Sesi Anda akan disimpan di perangkat ini.' : '';
+                showModal(
+                    'Berhasil Masuk!',
+                    `Selamat datang kembali, ${email}! Mengarahkan Anda ke Dashboard TemuKampus...${sessionNote}`,
+                    'success'
+                );
+            } else {
+                const name = document.getElementById('reg-name').value.trim();
+                const email = document.getElementById('reg-email').value.trim();
+                const password = document.getElementById('reg-password').value.trim();
+
+                if (!name || !email || !password) {
+                    showModal(
+                        'Data Belum Lengkap',
+                        'Harap isi Nama Lengkap, Email Kampus, dan Kata Sandi untuk membuat akun.',
+                        'error'
+                    );
+                    return;
+                }
+
+                if (password.length < 6) {
+                    showModal(
+                        'Kata Sandi Terlalu Pendek',
+                        'Gunakan minimal 6 karakter kata sandi demi keamanan akun kampus Anda.',
+                        'error'
+                    );
+                    return;
+                }
+
+                showModal(
+                    'Akun Berhasil Dibuat!',
+                    `Halo ${name}! Akun mahasiswa Anda (${email}) telah terdaftar. Sinkronisasi jadwal siap digunakan.`,
+                    'success'
+                );
+            }
+        }
+
+        /**
+         * Menangani klik tombol Google atau SSO UI
+         * @param {string} provider 
+         */
+        function handleSocialLogin(provider) {
+            showModal(
+                `Menghubungkan ke ${provider}`,
+                `Sedang mengarahkan ke portal autentikasi resmi ${provider} untuk sinkronisasi otomatis jadwal kuliah Anda...`,
+                'info'
+            );
+        }
+
+        /**
+         * Menampilkan modal notifikasi kustom
+         */
+        function showModal(title, message, status = 'success') {
+            const modal = document.getElementById('feedback-modal');
+            const iconContainer = document.getElementById('modal-icon-container');
+            const titleEl = document.getElementById('modal-title');
+            const messageEl = document.getElementById('modal-message');
+
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+
+            if (status === 'error') {
+                iconContainer.className = 'w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4';
+                iconContainer.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+            } else if (status === 'info') {
+                iconContainer.className = 'w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4';
+                iconContainer.innerHTML = `<svg class="w-6 h-6 animate-spin" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`;
+            } else {
+                iconContainer.className = 'w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4';
+                iconContainer.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        /**
+         * Menutup modal notifikasi
+         */
+        function closeModal() {
+            const modal = document.getElementById('feedback-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>

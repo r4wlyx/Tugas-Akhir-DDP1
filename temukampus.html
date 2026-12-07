@@ -373,6 +373,9 @@ function handleAuthSubmit(event, type) {
 
 function handleSocialLogin(provider) {
   showModal(`Menghubungkan ke ${provider}`, `Sedang mengarahkan ke portal autentikasi resmi ${provider} untuk sinkronisasi otomatis jadwal kuliah Anda...`, 'info');
+  if (provider === 'SSO UI') {
+    
+  }
 }
 
 function showModal(title, message, status = 'success') {

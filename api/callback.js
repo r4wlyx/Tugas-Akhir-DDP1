@@ -22,7 +22,7 @@ export default async function handler(req, res) {
         "https://sso.ui.ac.id/cas2";
 
     const service =
-        `${process.env.APP_URL}/api/auth/callback`;
+        `${process.env.APP_URL}/api/callback`;
 
     try {
         // Validate ticket with UI CAS

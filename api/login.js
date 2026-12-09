@@ -7,7 +7,7 @@ export default function handler(req, res) {
         return res.status(500).send("APP_URL not configured");
     }
 
-    const service = `${appUrl}/api/auth/callback`;
+    const service = `${appUrl}/api/callback`;
 
     const loginUrl = new URL(`${CAS_SERVER}/login`);
     loginUrl.searchParams.set("service", service);

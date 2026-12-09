@@ -100,13 +100,7 @@ if (window.tailwind) tailwind.config={theme:{extend:{fontFamily:{sans:['"Plus Ja
 </style>
 </head>
 <body class="bg-white text-slate-900 antialiased font-sans selection:bg-violet-200 selection:text-violet-900">
-<div id="startup-screen" role="status">
-  <div class="flex items-center gap-3 text-sm font-semibold text-slate-600">
-    <span class="startup-dot w-5 h-5 rounded-full border-2 border-violet-200 border-t-violet-700" aria-hidden="true"></span>
-    Memuat TemuKampus…
-  </div>
-</div>
-<div id="auth-screen" class="hidden">
+<div id="auth-screen">
 <div class="min-h-screen flex flex-col lg:flex-row">
 
   <!-- PANEL KIRI: BRANDING -->
@@ -394,6 +388,6 @@ if (window.tailwind) tailwind.config={theme:{extend:{fontFamily:{sans:['"Plus Ja
   <span id="notifikasi-pesan"></span>
 </div>
 
-<script src="/temukampus.js"></script>
+<script src="/main.js"></script>
 </body>
 </html>

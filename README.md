@@ -105,6 +105,12 @@ Mulai dari `main.py` untuk melihat pemilihan mode. Untuk menelusuri pencarian wa
 
 Waktu disimpan sebagai menit sejak tengah malam. Misalnya, Senin pukul 09.00 bernilai `540`. Kegiatan yang berakhir tepat pukul 09.00 mengizinkan pertemuan dimulai pukul 09.00. Konstanta `HARI`, `BUKA`, `TUTUP`, `LANGKAH`, dan `DURASI` mendefinisikan aturan pencarian. Skema SQL juga membatasi hari, jam, dan durasi pertemuan, sehingga perubahan aturan perlu diperiksa di kedua tempat.
 
-## Kontribusi anggota
+## Anggota dan kontribusi
+
+Kelompok 5 DDP 1 E
+Daffi Razan Dewangga - 2606748156
+Carissa Talitha Putrijiska - 2606806351
+Akmal Faiq Muhammad Ranyan - 2606805494
+Laverda Wahyu Nathania - 2606887986
 
 [Riwayat commit seluruh anggota](RIWAYAT_COMMIT.md) mencakup 39 commit unik dari empat cabang GitHub per 10 Desember 2026. Laporan memuat rekap per akun, nama penulis asli, waktu dalam WIB, pesan commit, dan tautan untuk melihat perubahan.

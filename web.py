@@ -6,10 +6,10 @@ from os import environ
 from pathlib import Path
 from secrets import token_urlsafe
 from threading import Lock
-from urllib.parse import urlsplit
+from time import monotonic
+from urllib.parse import parse_qs, urlsplit
 
 from httpx import HTTPError
-
 from postgrest.exceptions import APIError
 from supabase_auth.errors import AuthError, AuthRetryableError
 
@@ -24,6 +24,9 @@ ASET = {
     "/temukampus.js": ("temukampus.js", "text/javascript; charset=utf-8"),
 }
 COOKIE_SESI = "temukampus_sesi"
+COOKIE_GOOGLE = "temukampus_google"
+CALLBACK_GOOGLE = "/api/google/callback"
+WAKTU_GOOGLE = 10 * 60
 
 
 def pembanding(pemilik, teman):
@@ -101,26 +104,85 @@ def kunci_jadwal(database, pemilik, data):
 
 
 class TemuKampus(BaseHTTPRequestHandler):
-    def kirim(self, status, data, content_type="application/json; charset=utf-8"):
+    def log_request(self, code="-", size="-"):
+        if self.path.partition("?")[0] == CALLBACK_GOOGLE:
+            self.log_message('"%s %s %s" %s %s',
+                             self.command, CALLBACK_GOOGLE, self.request_version, code, size)
+        else:
+            super().log_request(code, size)
+
+    def kirim(self, status, data, content_type="application/json; charset=utf-8", lokasi=None):
         isi = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(isi)))
         self.send_header("Cache-Control", "no-store")
-        if self.cookie is not None:
-            self.send_header("Set-Cookie", self.cookie.output(header="").strip())
+        if lokasi:
+            self.send_header("Location", lokasi)
+            self.send_header("Referrer-Policy", "no-referrer")
+        for cookie in self.cookie.values():
+            self.send_header("Set-Cookie", cookie.OutputString())
         self.end_headers()
         self.wfile.write(isi)
 
-    def atur_cookie(self, token, max_age=None):
-        self.cookie = SimpleCookie()
-        self.cookie[COOKIE_SESI] = token
-        self.cookie[COOKIE_SESI]["path"] = "/"
-        self.cookie[COOKIE_SESI]["httponly"] = True
-        self.cookie[COOKIE_SESI]["samesite"] = "Strict"
-        self.cookie[COOKIE_SESI]["secure"] = self.server.alamat.startswith("https://")
+    def atur_cookie(self, token, max_age=None, *, nama=COOKIE_SESI, path="/", same_site="Strict"):
+        self.cookie[nama] = token
+        cookie = self.cookie[nama]
+        cookie["path"] = path
+        cookie["httponly"] = True
+        cookie["samesite"] = same_site
+        cookie["secure"] = self.server.alamat.startswith("https://")
         if max_age is not None:
-            self.cookie[COOKIE_SESI]["max-age"] = max_age
+            cookie["max-age"] = max_age
+
+    def baca_cookie(self, nama):
+        cookie = SimpleCookie(self.headers.get("Cookie", "")).get(nama)
+        return cookie.value if cookie else ""
+
+    def simpan_sesi(self, auth, token_lama, ingat):
+        token = token_urlsafe(32)
+        self.server.sesi.pop(token_lama, None)
+        self.server.sesi[token] = auth
+        self.atur_cookie(token, 30 * 24 * 60 * 60 if ingat else None)
+
+    def ambil_google(self):
+        token = self.baca_cookie(COOKIE_GOOGLE)
+        if token:
+            self.atur_cookie("", 0, nama=COOKIE_GOOGLE, path="/api/", same_site="Lax")
+        return self.server.google.pop(token, None)
+
+    def mulai_google(self, token_lama, ingat):
+        auth = Auth(flow_type="pkce")
+        callback = self.server.alamat.rstrip("/") + CALLBACK_GOOGLE
+        lokasi = auth.mulai_google(callback)
+        sekarang = monotonic()
+        self.server.google = {
+            token: alur for token, alur in self.server.google.items()
+            if alur[0] > sekarang
+        }
+        self.server.google.pop(self.baca_cookie(COOKIE_GOOGLE), None)
+        token = token_urlsafe(32)
+        self.server.google[token] = (sekarang + WAKTU_GOOGLE, auth, token_lama, ingat)
+        self.atur_cookie(token, WAKTU_GOOGLE, nama=COOKIE_GOOGLE, path="/api/", same_site="Lax")
+        return 200, {"url": lokasi}
+
+    def callback_google(self, query):
+        alur = self.ambil_google()
+        if not alur or alur[0] <= monotonic():
+            return "/?google=kedaluwarsa#"
+        if query.get("error") == ["access_denied"] and not query.get("error_code"):
+            return "/?google=batal#"
+        kode = query.get("code", [])
+        if len(kode) != 1 or query.get("error") or query.get("error_code"):
+            return "/?google=gagal#"
+
+        _, auth, token_lama, ingat = alur
+        try:
+            auth.selesaikan_google(kode[0])
+        except (AuthError, HTTPError, ValueError):
+            return "/?google=gagal#"
+        self.simpan_sesi(auth, token_lama, ingat)
+        return "/#"
 
     def do_GET(self):
         self.proses()
@@ -129,7 +191,7 @@ class TemuKampus(BaseHTTPRequestHandler):
         self.proses()
 
     def proses(self):
-        self.cookie = None
+        self.cookie = SimpleCookie()
         url = urlsplit(self.path)
         if self.command == "GET" and url.path in ("/", "/temukampus.html"):
             self.kirim(200, HALAMAN.read_bytes(), "text/html; charset=utf-8")
@@ -137,6 +199,11 @@ class TemuKampus(BaseHTTPRequestHandler):
         if self.command == "GET" and url.path in ASET:
             nama, tipe = ASET[url.path]
             self.kirim(200, (HALAMAN.parent / "res" / nama).read_bytes(), tipe)
+            return
+        if self.command == "GET" and url.path == CALLBACK_GOOGLE:
+            with self.server.kunci:
+                lokasi = self.callback_google(parse_qs(url.query))
+            self.kirim(303, b"", lokasi=lokasi)
             return
 
         try:
@@ -149,8 +216,7 @@ class TemuKampus(BaseHTTPRequestHandler):
                     raise ValueError("Ukuran data tidak valid.")
                 data = json.loads(self.rfile.read(ukuran))
 
-            cookie = SimpleCookie(self.headers.get("Cookie", "")).get(COOKIE_SESI)
-            token = cookie.value if cookie else ""
+            token = self.baca_cookie(COOKIE_SESI)
             with self.server.kunci:
                 hasil = self.api(url.path, data, token)
         except (AuthRetryableError, HTTPError):
@@ -187,6 +253,8 @@ class TemuKampus(BaseHTTPRequestHandler):
     def api(self, path, data, token):
         rute = (self.command, path)
         sesi = self.server.sesi
+        if rute == ("POST", "/api/google"):
+            return self.mulai_google(token, data.get("ingat") is True)
         if rute in (("POST", "/api/daftar"), ("POST", "/api/masuk"), ("POST", "/api/konfirmasi")):
             auth = Auth()
             if path == "/api/daftar":
@@ -198,10 +266,8 @@ class TemuKampus(BaseHTTPRequestHandler):
             else:
                 auth.sesi_email(data["access_token"], data["refresh_token"])
 
-            token_baru = token_urlsafe(32)
-            sesi.pop(token, None)
-            sesi[token_baru] = auth
-            self.atur_cookie(token_baru, 30 * 24 * 60 * 60 if data.get("ingat") else None)
+            self.ambil_google()
+            self.simpan_sesi(auth, token, data.get("ingat"))
             return 200, {}
 
         if rute == ("POST", "/api/reset-sandi"):
@@ -210,11 +276,13 @@ class TemuKampus(BaseHTTPRequestHandler):
 
         if rute == ("POST", "/api/kata-sandi-baru"):
             Auth().kata_sandi_baru(data)
+            self.ambil_google()
             sesi.pop(token, None)
             self.atur_cookie("", 0)
             return 200, {}
 
         if rute == ("POST", "/api/keluar"):
+            self.ambil_google()
             auth = sesi.pop(token, None)
             self.atur_cookie("", 0)
             if auth:
@@ -263,6 +331,7 @@ def jalankan(port=8000, file_lama=FILE_JADWAL_LAMA, buka_browser=False):
         alamat_lokal = f"http://127.0.0.1:{server.server_port}/"
         server.alamat = environ.get("TEMUKAMPUS_URL", alamat_lokal)
         server.sesi = {}
+        server.google = {}
         server.kunci = Lock()
         server.file_lama = file_lama
         print(f"TemuKampus berjalan di {server.alamat}", flush=True)

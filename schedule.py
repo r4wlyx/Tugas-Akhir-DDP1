@@ -1,6 +1,6 @@
 HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"]
 BUKA, TUTUP = 8 * 60, 17 * 60
-LANGKAH, DURASI = 30, 60
+LANGKAH, DURASI = 60, 50
 
 
 def validasi_kegiatan(kegiatan):

@@ -26,8 +26,13 @@ class DatabaseJadwal:
         profil = self.client.table("tk_profil")
         data = profil.select("id,impor_lokal").eq("id", user.id).execute().data
         if not data:
-            nama = (user.user_metadata or {}).get("nama") or user.email.split("@")[0]
-            nama = str(nama).strip() or user.email
+            metadata = user.user_metadata or {}
+            nama = user.email.split("@")[0] or user.email
+            for field in ("nama", "full_name", "name"):
+                nilai = metadata.get(field)
+                if isinstance(nilai, str) and nilai.strip():
+                    nama = nilai.strip()
+                    break
             profil.upsert({"id": user.id, "nama": nama[:120]}, ignore_duplicates=True).execute()
         if not data or not data[0]["impor_lokal"]:
             self.impor_jadwal_lama(user.id)

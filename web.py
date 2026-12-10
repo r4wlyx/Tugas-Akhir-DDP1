@@ -1,5 +1,6 @@
 import json
 import webbrowser
+from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from os import environ
@@ -8,6 +9,7 @@ from secrets import token_urlsafe
 from threading import Lock
 from time import monotonic
 from urllib.parse import parse_qs, urlsplit
+from uuid import UUID
 
 from httpx import HTTPError
 from postgrest.exceptions import APIError
@@ -20,13 +22,14 @@ from schedule import BUKA, DURASI, HARI, LANGKAH, TUTUP, validasi_kegiatan
 
 HALAMAN = Path(__file__).with_name("temukampus.html")
 ASET = {
-    "/logo.png": ("Calendar--Streamline-Radix.png", "image/png"),
+    "/logo.svg": ("logo.svg", "image/svg+xml"),
     "/temukampus.js": ("temukampus.js", "text/javascript; charset=utf-8"),
 }
 COOKIE_SESI = "temukampus_sesi"
 COOKIE_GOOGLE = "temukampus_google"
 CALLBACK_GOOGLE = "/api/google/callback"
 WAKTU_GOOGLE = 10 * 60
+WIB = timezone(timedelta(hours=7))
 
 
 def pembanding(pemilik, teman):
@@ -85,6 +88,38 @@ def ubah_teman(database, pemilik, data):
         database.pilih_teman(pemilik, teman, data["dipilih"])
     else:
         raise ValueError("Aksi pilihan teman tidak valid.")
+
+
+def ubah_tugas(database, pemilik, data):
+    try:
+        id_tugas = str(UUID(data["id"]))
+    except (AttributeError, ValueError) as error:
+        raise ValueError("ID tugas tidak valid.") from error
+
+    aksi = data["aksi"]
+    if aksi == "tambah":
+        judul = data["judul"].strip()
+        mata_kuliah = data["mata_kuliah"].strip()
+        if not 1 <= len(judul) <= 120 or "\x00" in judul:
+            raise ValueError("Isi nama tugas, maksimal 120 karakter.")
+        if not 1 <= len(mata_kuliah) <= 80 or "\x00" in mata_kuliah:
+            raise ValueError("Isi mata kuliah, maksimal 80 karakter.")
+        try:
+            deadline = datetime.fromisoformat(data["deadline"])
+            if deadline.isoformat(timespec="minutes") != data["deadline"] or deadline.tzinfo is not None:
+                raise ValueError
+        except (TypeError, ValueError) as error:
+            raise ValueError("Pilih tanggal dan jam deadline dalam WIB.") from error
+        database.tambah_tugas(pemilik, {
+            "id": id_tugas, "judul": judul, "mata_kuliah": mata_kuliah,
+            "deadline": deadline.replace(tzinfo=WIB).isoformat(),
+        })
+    elif aksi == "status" and isinstance(data.get("selesai"), bool):
+        database.ubah_status_tugas(pemilik, id_tugas, data["selesai"])
+    elif aksi == "hapus":
+        database.hapus_tugas(pemilik, id_tugas)
+    else:
+        raise ValueError("Aksi tugas tidak valid.")
 
 
 def kunci_jadwal(database, pemilik, data):
@@ -239,6 +274,8 @@ class TemuKampus(BaseHTTPRequestHandler):
 
     def pesan_database(self, path, error):
         if error.code in ("PGRST205", "42P01"):
+            if path == "/api/tugas":
+                return 503, {"pesan": "Reminder Tugas belum siap. Jalankan migrasi reminder tugas dari README."}
             return 503, {"pesan": "Tabel Supabase belum siap. Jalankan migrasi database dari README."}
         if error.code == "23505":
             pesan = "Jadwal temu ini sudah terkunci." if path == "/api/temu" else "Kegiatan ini sudah ada di jadwalmu."
@@ -294,7 +331,8 @@ class TemuKampus(BaseHTTPRequestHandler):
 
         if rute not in (
             ("GET", "/api/dashboard"), ("POST", "/api/kegiatan"),
-            ("POST", "/api/teman"), ("POST", "/api/temu")
+            ("POST", "/api/teman"), ("POST", "/api/temu"),
+            ("GET", "/api/tugas"), ("POST", "/api/tugas"),
         ):
             return 404, {"pesan": "Halaman tidak ditemukan."}
 
@@ -312,6 +350,11 @@ class TemuKampus(BaseHTTPRequestHandler):
             return 401, {"pesan": "Silakan masuk dulu untuk melihat jadwal."}
 
         database = DatabaseJadwal(auth.client, self.server.file_lama)
+        if path == "/api/tugas":
+            if self.command == "GET":
+                return 200, {"tugas": database.daftar_tugas(user.id)}
+            ubah_tugas(database, user.id, data)
+            return 200, {}
         database.pastikan_profil(user)
         if path == "/api/dashboard":
             return 200, dashboard(database, user)

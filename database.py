@@ -97,6 +97,23 @@ class DatabaseJadwal:
         query = self.client.table("tk_pertemuan").select("hari,mulai,selesai,id_anggota")
         return baca_semua(query.eq("pemilik", pemilik).order("id"))
 
+    def daftar_tugas(self, pemilik):
+        query = self.client.table("tk_tugas").select("id,judul,mata_kuliah,deadline,selesai")
+        return baca_semua(query.eq("pemilik", pemilik).order("deadline").order("id"))
+
+    def tambah_tugas(self, pemilik, tugas):
+        self.client.table("tk_tugas").upsert(
+            {"pemilik": pemilik, **tugas}, on_conflict="pemilik,id", ignore_duplicates=True,
+        ).execute()
+
+    def ubah_status_tugas(self, pemilik, id_tugas, selesai):
+        query = self.client.table("tk_tugas").update({"selesai": selesai})
+        if not query.eq("pemilik", pemilik).eq("id", id_tugas).execute().data:
+            raise ValueError("Tugas tidak ditemukan atau sudah dihapus.")
+
+    def hapus_tugas(self, pemilik, id_tugas):
+        self.client.table("tk_tugas").delete().eq("pemilik", pemilik).eq("id", id_tugas).execute()
+
     def tambah_kegiatan(self, pemilik, kegiatan):
         self.client.table("tk_kegiatan").insert({"pemilik": pemilik, **kegiatan}).execute()
 

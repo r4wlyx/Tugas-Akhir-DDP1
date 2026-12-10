@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 /* ================= AUTH ================= */
 function switchTab(tabName) {
   const on = 'py-2.5 px-4 rounded-xl text-sm font-bold text-slate-900 bg-white shadow-sm transition-all duration-200 focus:outline-none';
@@ -28,7 +28,7 @@ function togglePasswordVisibility(inputId, iconId) {
 }
 
 const COLORS = ['#8B5CF6', '#EF4444', '#0F766E', '#2563EB', '#C026D3'];
-const st = {view: 'dashboard', day: 0, people: new Set(), sel: new Set(), data: null};
+const st = { view: 'dashboard', day: 0, people: new Set(), sel: new Set(), data: null };
 let permintaan = 0;
 let waktuNotifikasi;
 
@@ -47,7 +47,7 @@ async function api(rute, data) {
   }
   const opsi = data === undefined ? {} : {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   };
   const response = await fetch('/api/' + rute, opsi).catch(() => {
@@ -108,7 +108,7 @@ async function masukGoogle() {
   button.disabled = true;
   tampilkanPesan('auth-feedback');
   try {
-    const hasil = await api('google', {ingat});
+    const hasil = await api('google', { ingat });
     window.location.assign(hasil.url);
   } catch (error) {
     tampilkanPesan('auth-feedback', error.message);
@@ -150,7 +150,7 @@ async function kirimReset() {
   button.disabled = true;
   tampilkanPesan('auth-feedback');
   try {
-    await api('reset-sandi', {email: email.value.trim()});
+    await api('reset-sandi', { email: email.value.trim() });
     tampilkanPesan('auth-feedback', 'Kalau email terdaftar, tautan untuk membuat kata sandi baru akan dikirim.', true);
   } catch (error) {
     tampilkanPesan('auth-feedback', error.message);
@@ -323,7 +323,7 @@ function pilihHari(i) {
   renderTabs();
   renderGrid();
   renderHasilJadwal();
-  $('tabs').children[i].focus({preventScroll: true});
+  $('tabs').children[i].focus({ preventScroll: true });
 }
 
 function renderChips() {
@@ -347,7 +347,7 @@ async function ubahTeman(aksi, teman, button, dipilih) {
   button.disabled = true;
   tutupNotifikasi();
   try {
-    await api('teman', {aksi, teman, dipilih});
+    await api('teman', { aksi, teman, dipilih });
     if (!await muatDashboard()) return;
     if (!st.data.pesan) {
       const hari = st.data.hari[st.day];
@@ -420,7 +420,7 @@ function pill(teks, warna) {
 }
 
 function renderGrid() {
-  const {hari, slot, anggota, cocok, alternatif, pesan, id} = st.data;
+  const { hari, slot, anggota, cocok, alternatif, pesan, id } = st.data;
   const hariAktif = hari[st.day];
   const cocokHariIni = new Set(cocok.filter(item => item.hari === hariAktif).map(item => item.mulai));
   const bentrokHariIni = new Map(alternatif.filter(item => item.hari === hariAktif)
@@ -478,7 +478,7 @@ function geserJam(arah) {
   const lebarSlot = header[1].offsetWidth;
   const jumlahSlot = Math.max(1, Math.floor((area.clientWidth - header[0].offsetWidth) / lebarSlot));
   const posisi = Math.round(area.scrollLeft / lebarSlot) + arah * jumlahSlot;
-  area.scrollTo({left: posisi * lebarSlot});
+  area.scrollTo({ left: posisi * lebarSlot });
 }
 
 function renderDaftarSlot(judul, daftar, warna, terkunci) {
@@ -504,7 +504,7 @@ function renderDaftarSlot(judul, daftar, warna, terkunci) {
 }
 
 function renderHasilJadwal() {
-  const {hari, cocok, alternatif, pesan, id, jadwal_temu} = st.data;
+  const { hari, cocok, alternatif, pesan, id, jadwal_temu } = st.data;
   const hariAktif = hari[st.day];
   const bagian = $('hasil-jadwal');
   if (pesan) {
@@ -529,7 +529,7 @@ async function lockSlot(mulai, button) {
   button.disabled = true;
   try {
     const hari = st.data.hari[st.day];
-    await api('temu', {hari, mulai});
+    await api('temu', { hari, mulai });
     await muatDashboard();
     beriNotifikasi(`Jadwal temu ${hari}, ${jam(mulai)} WIB terkunci.`);
   } catch (error) {
@@ -540,7 +540,7 @@ async function lockSlot(mulai, button) {
 }
 
 function renderLocked() {
-  const {anggota, jadwal_temu} = st.data;
+  const { anggota, jadwal_temu } = st.data;
   const nama = new Map(anggota.map(orang => [orang.id, orang.nama]));
   $('lockedBox').classList.toggle('hidden', !jadwal_temu.length);
   $('lockedList').innerHTML = jadwal_temu.map(item =>
@@ -552,7 +552,7 @@ function renderMine() {
   const orang = saya();
   $('save-empty').classList.toggle('hidden', orang.sudah_isi);
   $('mineGrid').innerHTML = st.data.hari.map(hari => {
-    const kegiatan = orang.kegiatan.map((item, i) => ({...item, i}))
+    const kegiatan = orang.kegiatan.map((item, i) => ({ ...item, i }))
       .filter(item => item.hari === hari).sort((a, b) => a.mulai - b.mulai);
     const isi = kegiatan.map(item => `<div class="flex items-center justify-between gap-1 rounded-xl bg-red-100 text-red-700 text-sm font-bold p-3">
       <div><span class="block text-xs">${rentang(item.mulai, item.selesai)}</span>${esc(item.nama || 'Sibuk')}</div>
@@ -563,13 +563,13 @@ function renderMine() {
 }
 
 async function ubahKegiatan(aksi, kegiatan) {
-  await api('kegiatan', {aksi, kegiatan});
+  await api('kegiatan', { aksi, kegiatan });
   await muatDashboard();
 }
 
 async function delBusy(i) {
   try {
-    await api('kegiatan', {aksi: 'hapus', id_kegiatan: saya().kegiatan[i].id});
+    await api('kegiatan', { aksi: 'hapus', id_kegiatan: saya().kegiatan[i].id });
     await muatDashboard();
     beriNotifikasi('Kesibukan dihapus.');
   } catch (error) {
@@ -591,7 +591,7 @@ function openBusy() {
     closeBusy();
     return;
   }
-  const {hari, slot} = st.data;
+  const { hari, slot } = st.data;
   const buka = jam(slot[0][0]);
   const tutup = jam(slot[slot.length - 1][1]);
   $('b-day').innerHTML = hari.map(nama => `<option>${nama}</option>`).join('');
@@ -657,15 +657,17 @@ const FORMAT_DEADLINE = new Intl.DateTimeFormat('id-ID', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta',
 });
 const STATUS_TUGAS = {
-  mendesak: {nama: 'Mendesak', warna: 'bg-rose-100 text-rose-800'},
-  minggu: {nama: 'Minggu Ini', warna: 'bg-amber-100 text-amber-900'},
-  mendatang: {nama: 'Mendatang', warna: 'bg-violet-100 text-violet-800'},
-  selesai: {nama: 'Selesai', warna: 'bg-emerald-100 text-emerald-800'},
+  mendesak: { nama: 'Mendesak', warna: 'bg-rose-100 text-rose-800' },
+  minggu: { nama: 'Minggu Ini', warna: 'bg-amber-100 text-amber-900' },
+  mendatang: { nama: 'Mendatang', warna: 'bg-violet-100 text-violet-800' },
+  selesai: { nama: 'Selesai', warna: 'bg-emerald-100 text-emerald-800' },
 };
 
 function keadaanTugas() {
-  return {daftar: null, galat: '', filter: 'semua', kuliah: '', pengingat: true,
-    permintaan: 0, disimpan: new Set(), draf: null};
+  return {
+    daftar: null, galat: '', filter: 'semua', kuliah: '', pengingat: true,
+    permintaan: 0, disimpan: new Set(), draf: null
+  };
 }
 
 let tugas = keadaanTugas();
@@ -700,7 +702,7 @@ function statusTugas(daftar, sekarang) {
     if (item.selesai) status = 'selesai';
     else if (deadline - sekarang <= HARI_MS) status = 'mendesak';
     else if (mingguIni) status = 'minggu';
-    return {...item, status, mingguIni, terlambat: deadline < sekarang};
+    return { ...item, status, mingguIni, terlambat: deadline < sekarang };
   });
 }
 
@@ -790,7 +792,7 @@ function renderTugas() {
   if (terfokus?.dataset.tugas && !terfokus.isConnected) {
     const daftarAktif = $(st.view === 'tasks' ? 'task-groups' : 'dash-task-list');
     const kontrol = daftarAktif.querySelector(`[data-tugas="${CSS.escape(terfokus.dataset.tugas)}"][data-aksi="${terfokus.dataset.aksi}"]`);
-    kontrol?.focus({preventScroll: true});
+    kontrol?.focus({ preventScroll: true });
   }
 }
 
@@ -808,11 +810,11 @@ async function simpanTugas(event) {
   const batal = form.querySelector('[type="button"]');
   const data = Object.fromEntries(new FormData(form));
   const isi = JSON.stringify(data);
-  if (keadaan.draf?.isi !== isi) keadaan.draf = {isi, id: crypto.randomUUID()};
+  if (keadaan.draf?.isi !== isi) keadaan.draf = { isi, id: crypto.randomUUID() };
   submit.disabled = batal.disabled = true;
   tampilkanPesan('task-form-feedback');
   try {
-    await api('tugas', {aksi: 'tambah', id: keadaan.draf.id, ...data});
+    await api('tugas', { aksi: 'tambah', id: keadaan.draf.id, ...data });
     if (keadaan !== tugas) return;
     keadaan.draf = null;
     keadaan.filter = 'semua';
@@ -841,7 +843,7 @@ async function klikAksiTugas(event) {
   keadaan.disimpan.add(item.id);
   button.disabled = true;
   try {
-    await api('tugas', {aksi, id: item.id, selesai});
+    await api('tugas', { aksi, id: item.id, selesai });
     if (keadaan !== tugas) return;
     beriNotifikasi(aksi === 'hapus' ? 'Tugas dihapus.' :
       selesai ? 'Tugas ditandai selesai.' : 'Tugas dikembalikan ke daftar aktif.');
@@ -935,7 +937,7 @@ async function mulaiAplikasi() {
     }
     if (tautanAkun.get('type') === 'signup') {
       try {
-        await api('konfirmasi', {access_token, refresh_token});
+        await api('konfirmasi', { access_token, refresh_token });
       } finally {
         tautanAkun.delete('access_token');
         tautanAkun.delete('refresh_token');
